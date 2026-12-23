@@ -25,3 +25,26 @@ vectorstore/
 
 # System files
 .DS_Store
+
+
+# Python environments
+.venv/
+env/
+
+# Python cache
+*.pyo
+
+# Secrets and credentials
+.env.*
+!.env.example
+
+# Private keys
+*.pem
+*.key
+
+# Logs
+*.log
+
+# Build files
+dist/
+build/
