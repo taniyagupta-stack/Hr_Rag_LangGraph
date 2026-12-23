@@ -1,113 +1,39 @@
-# HR Policy RAG Chatbot Using LangGraph
+# HR Policy Assistant – LangGraph RAG
 
-An AI-powered HR Policy Chatbot that answers employee questions using company HR policy documents. The application uses **Retrieval-Augmented Generation (RAG)** with **LangGraph** to retrieve relevant information from HR documents and generate context-based answers using an LLM.
+An AI-powered HR Policy Assistant that answers employee questions using internal HR policy documents through Retrieval-Augmented Generation (RAG).
 
-## Project Overview
+The application uses **LangGraph** to manage the RAG workflow, **ChromaDB** for vector storage, **FastAPI** for backend APIs, and **Streamlit** for the user interface.
 
-The HR Policy RAG Chatbot allows users to ask questions related to company HR policies, such as:
+## Features
 
-- Casual, sick, and earned leave policies.
-- Attendance policies.
-- Work-from-home policies.
-- Reimbursement policies.
-- Salary and payroll policies.
-- Employee onboarding and resignation policies.
-
-Instead of relying only on the LLM's general knowledge, the application retrieves relevant information from HR policy documents and provides it as context to the LLM.
-
-## Key Features
-
-- **Document Ingestion:** Loads HR policy documents from the data directory.
-- **Text Chunking:** Splits documents into smaller chunks for efficient retrieval.
-- **Embedding Generation:** Converts text chunks into numerical vector representations.
-- **Vector Database:** Stores and retrieves document embeddings using ChromaDB.
-- **Semantic Search:** Retrieves relevant document chunks based on user questions.
-- **LangGraph Workflow:** Manages retrieval, conditional routing, and answer generation.
-- **LLM Integration:** Uses Groq API for generating answers.
-- **REST API:** Provides chatbot functionality through FastAPI.
-- **Interactive Frontend:** Provides a conversational interface using Streamlit.
-- **Chat History:** Stores conversations and session information using SQLite.
-- **RAG Evaluation:** Uses RAGAS Faithfulness to evaluate whether generated answers are supported by retrieved context.
+- **Document Retrieval:** Retrieves relevant information from HR policy documents.
+- **RAG Pipeline:** Generates answers grounded in retrieved HR documents.
+- **LangGraph Workflow:** Manages document retrieval and answer generation through graph nodes and conditional edges.
+- **Vector Database:** Uses ChromaDB for storing and searching document embeddings.
+- **LLM Integration:** Uses Groq API for language model inference.
+- **Chat History:** Stores conversation history using SQLite.
+- **FastAPI Backend:** Provides REST APIs for interacting with the assistant.
+- **Streamlit Frontend:** Provides an interactive chat interface.
+- **MCP Integration:** Exposes HR policy functionality through an MCP server and client.
+- **Testing:** Includes pytest-based tests for application components.
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Python | Core programming language |
+| Python | Main programming language |
 | LangGraph | Workflow orchestration |
-| LangChain | Document and LLM integrations |
+| LangChain | LLM and retrieval integration |
 | ChromaDB | Vector database |
-| HuggingFace Embeddings | Text embedding generation |
-| all-MiniLM-L6-v2 | Embedding model |
+| Sentence Transformers | Text embeddings |
 | Groq API | LLM inference |
-| openai/gpt-oss-20b | Language model |
-| FastAPI | Backend REST API |
+| FastAPI | Backend API |
 | Streamlit | Frontend interface |
 | SQLite | Chat history storage |
-| RAGAS | RAG evaluation |
-| Pydantic | Request and response validation |
+| MCP | Model Context Protocol integration |
+| Pytest | Testing |
 
-## Project Architecture
-
-The project consists of two main workflows.
-
-### 1. Document Ingestion Workflow
-
-HR Policy Documents → Document Loading → Text Splitting → Embedding Generation → ChromaDB Storage
-
-The ingestion workflow prepares HR documents for semantic retrieval.
-
-### 2. User Query Workflow
-
-User Question → FastAPI → LangGraph → Document Retrieval → Conditional Routing → Answer Generation → API Response → Streamlit
-
-LangGraph manages the execution of the RAG workflow.
-
-## LangGraph Workflow
-
-The LangGraph workflow contains the following components:
-
-### State
-
-The shared state stores information throughout graph execution.
-
-Current state fields:
-
-- `question`: User's question.
-- `documents`: Retrieved document chunks.
-- `answer`: Generated answer.
-- `has_documents`: Indicates whether documents were retrieved.
-
-### Nodes
-
-**1. Retrieve Documents**
-
-- Receives the user's question.
-- Retrieves relevant document chunks from ChromaDB.
-- Updates the graph state with retrieved documents.
-
-**2. Generate Answer**
-
-- Reads the question and retrieved documents from state.
-- Creates the context for the LLM.
-- Sends the prompt to the Groq model.
-- Updates the state with the generated answer.
-
-**3. No Documents**
-
-- Handles situations where no documents are retrieved.
-- Returns a fallback response.
-
-### Conditional Edges
-
-After document retrieval, a conditional edge checks whether documents are available.
-
-- If documents are available, the graph executes the `generate_answer` node.
-- If documents are not available, the graph executes the `no_documents` node.
-
-Finally, the workflow reaches the END node.
-
-## Project Folder Structure
+## Project Structure
 
 ```text
 hr-rag-langgraph/
@@ -115,42 +41,92 @@ hr-rag-langgraph/
 ├── backend/
 │   ├── config/
 │   │   └── settings.py
-│   │
 │   ├── ingestion/
 │   │   ├── document_loader.py
-│   │   ├── text_splitter.py
 │   │   ├── embeddings.py
+│   │   ├── text_splitter.py
 │   │   └── vector_store.py
-│   │
-│   ├── state.py
-│   ├── nodes.py
+│   ├── api.py
+│   ├── database.py
 │   ├── edges.py
 │   ├── graph.py
+│   ├── nodes.py
 │   ├── retriever.py
-│   ├── database.py
-│   └── api.py
-│
-├── schemas/
-│   └── chat_schema.py
+│   └── state.py
 │
 ├── data/
 │   └── hr_documents/
-│
-├── vectorstore/
-│   └── chroma_db/
-│
-├── frontend/
-│   └── app.py
-│
-├── tests/
+│       ├── attendance_policy.txt
+│       ├── employee_handbook.txt
+│       ├── holiday_policy.txt
+│       ├── leave_policy.txt
+│       ├── onboarding_policy.txt
+│       ├── performance_policy.txt
+│       ├── reimbursement_policy.txt
+│       ├── resignation_exit_policy.txt
+│       ├── salary_payroll.txt
+│       └── work_from_home_policy.txt
 │
 ├── evaluation/
 │   └── ragas_evaluation.py
 │
-├── .env
-├── .env.example
-├── .gitignore
-└── requirements.txt
+├── frontend/
+│   └── app.py
+│
+├── mcp_client/
+│   └── client.py
+│
+├── mcp_server/
+│   └── server.py
+│
+├── schemas/
+│   └── chat_schema.py
+│
+├── tests/
+│
+├── requirements.txt
+├── README.md
+└── .gitignore
+```
+
+## Architecture
+
+The application follows a Retrieval-Augmented Generation architecture.
+
+### RAG Workflow
+
+1. User submits an HR-related question.
+2. FastAPI receives and validates the request.
+3. LangGraph executes the workflow.
+4. Retriever searches ChromaDB for relevant HR document chunks.
+5. Conditional routing determines whether relevant documents are available.
+6. The answer-generation node uses retrieved context to generate an answer through Groq.
+7. The response and relevant sources are returned to the user.
+8. Chat history is maintained using SQLite.
+
+### Main LangGraph Flow
+
+```text
+        User Question
+              |
+              v
+       Retrieve Documents
+              |
+              v
+      Check Retrieved Results
+              |
+         +----+----+
+         |         |
+     Documents   No Documents
+      Found          |
+         |           v
+         v       No Documents
+   Generate Answer    |
+         |            |
+         +-----+------+
+               |
+               v
+              END
 ```
 
 ## Installation and Setup
@@ -158,8 +134,9 @@ hr-rag-langgraph/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
-cd hr-rag-langgraph
+git clone https://github.com/taniyagupta-stack/Hr_Rag_LangGraph.git
+
+cd Hr_Rag_LangGraph
 ```
 
 ### 2. Create a Virtual Environment
@@ -168,18 +145,10 @@ cd hr-rag-langgraph
 python -m venv myenv
 ```
 
-Activate the environment.
-
-**Linux / macOS:**
+Activate it on Linux:
 
 ```bash
 source myenv/bin/activate
-```
-
-**Windows:**
-
-```bash
-myenv\Scripts\activate
 ```
 
 ### 3. Install Dependencies
@@ -190,37 +159,34 @@ pip install -r requirements.txt
 
 ### 4. Configure Environment Variables
 
-Create a `.env` file in the project root directory.
+Create a `.env` file in the project root.
 
 ```env
 GROQ_API_KEY=your_groq_api_key
+LLM_MODEL=openai/gpt-oss-20b
 ```
 
-Get your API key from [Groq Console](https://console.groq.com/).
+Replace the placeholder with your own Groq API key.
 
-**Important:** Never upload your `.env` file or expose your API key on GitHub.
+**Security:** Never upload `.env` or API keys to GitHub.
 
-### 5. Prepare the Vector Database
+### 5. Initialize the Vector Database
 
-Place your HR policy documents inside:
+Load and process the HR policy documents using the project's document ingestion and vector-store initialization workflow.
 
-```text
-data/hr_documents/
-```
-
-Run the project's document ingestion process to load, split, embed, and store the documents in ChromaDB.
-
-Ensure the ChromaDB collection is initialized before starting the chatbot.
+The application requires the ChromaDB collection to be populated before meaningful retrieval can take place.
 
 ## Running the Application
 
-### 1. Start the FastAPI Backend
+### Start the FastAPI Backend
+
+From the project root:
 
 ```bash
 uvicorn backend.api:app --reload
 ```
 
-Backend URL:
+Backend runs locally at:
 
 ```text
 http://127.0.0.1:8000
@@ -232,70 +198,59 @@ FastAPI Swagger documentation:
 http://127.0.0.1:8000/docs
 ```
 
-### 2. Start the Streamlit Frontend
+### Start the Streamlit Frontend
 
-Open another terminal, activate the virtual environment, and run:
+Open another terminal, activate the virtual environment and run:
 
 ```bash
 streamlit run frontend/app.py
 ```
 
-The Streamlit interface will open in your browser.
+The Streamlit interface will be available at the local URL displayed in the terminal.
 
-## Example Questions
+## Model and Embeddings
 
-Users can ask questions such as:
+- **LLM Provider:** Groq
+- **Model:** `openai/gpt-oss-20b`
+- **Embedding Model:** `sentence-transformers/all-MiniLM-L6-v2`
+- **Embedding Dimension:** 384
 
-1. How many casual leave days do employees receive?
-2. How many sick leave days are available per year?
-3. What is the work-from-home eligibility criteria?
-4. What expenses are covered under the reimbursement policy?
-5. What is the employee resignation process?
+## MCP Integration
 
-## Chat History Management
+The project also includes Model Context Protocol integration.
 
-The application uses SQLite to store chat history.
+- MCP Server: `mcp_server/server.py`
+- MCP Client: `mcp_client/client.py`
+- Tool: `ask_hr_policy`
+- Resource: `hr://policies/leave`
+- Prompt: `check_leave_policy`
 
-It supports:
+The MCP server exposes HR policy functionality to MCP-compatible clients.
 
-- Unique conversation session IDs.
-- Saving user questions and chatbot answers.
-- Retrieving previous conversations.
-- Listing available chat sessions.
+## Testing
 
-## Evaluation
+Run the test suite using:
 
-The project uses RAGAS to evaluate the faithfulness of generated answers.
-
-**Faithfulness:** Measures whether the generated answer is supported by the retrieved context.
-
-This helps identify whether the chatbot generates information that is not supported by the HR policy documents.
+```bash
+pytest
+```
 
 ## Future Improvements
 
-- Improve retrieval quality through query rewriting and relevance checking.
-- Support multiple questions in a single request through query decomposition.
-- Add more RAG evaluation metrics.
-- Implement advanced conversation memory.
-- Deploy the application on AWS.
-- Improve error handling and monitoring.
+- Deploy the application on AWS EC2.
+- Use Amazon EBS for persistent application data.
+- Configure secure application access.
+- Improve RAG retrieval accuracy.
+- Add monitoring and logging.
+- Implement authentication and authorization.
+- Improve evaluation and response quality.
 
-## Learning Objectives
+## Author
 
-This project demonstrates practical implementation of:
+**Taniya Gupta**
 
-- Retrieval-Augmented Generation (RAG).
-- Semantic search and vector databases.
-- Embedding models.
-- LangGraph state, nodes, edges, and conditional routing.
-- LLM integration using Groq.
-- REST API development using FastAPI.
-- Frontend integration using Streamlit.
-- Conversation history management.
-- RAG evaluation using RAGAS.
+GitHub: https://github.com/taniyagupta-stack
 
 ---
 
-**Project:** HR Policy RAG Chatbot  
-**Architecture:** RAG with LangGraph  
-**Language:** Python
+*This is a learning and development project demonstrating Retrieval-Augmented Generation, LangGraph workflows, API development, vector databases, and MCP integration.*
